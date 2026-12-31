@@ -1,0 +1,24 @@
+title: Potential UACMe Method 59 Debug Object ProcessAccess to Taskmgr
+id: 2a4c8e10-91b3-4f62-8c5a-71d29e041105
+status: test
+description: Detects a non-system process obtaining a debug handle to Taskmgr.exe with GrantedAccess 0x12367b via WaitForDebugEvent during AppInfo ALPC RPC + Debug Object UAC bypass (UACMe #59, ucmDebugObjectMethod).
+author: h4dh3s
+date: 2026-12-31
+tags:
+    - attack.privilege-escalation
+    - attack.t1548.002
+logsource:
+    category: process_access
+    product: windows
+detection:
+    selection:
+        TargetImage|endswith: '\taskmgr.exe'
+        GrantedAccess: '0x12367b'
+    filter_main_system:
+        SourceImage|startswith:
+            - 'C:\Windows\System32\'
+            - 'C:\Windows\SysWOW64\'
+    condition: selection and not filter_main_system
+falsepositives:
+    - Debugging Taskmgr.exe with a legitimate user-mode debugger from a non-system path
+level: high

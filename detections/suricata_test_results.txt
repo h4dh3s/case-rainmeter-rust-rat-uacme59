@@ -1,0 +1,21 @@
+Suricata Detection Validation Results (v3 — English Edition)
+Engine: Suricata 7.0.10 RELEASE
+Rule File: detections/suricata_case2_server_rs_c2.rules
+
+=== Syntax Check (suricata -T) ===
+1 rule files processed. 3 rules successfully loaded, 0 rules failed.
+
+=== PCAP Test Results & Frame Reconciliation ===
+PCAP File                                 | sid:2026122701 (Atomic WS) | sid:2026122702 (Behavioral Bare-IP WS) | sid:2026122703 (Atomic 50B Frame)
+------------------------------------------+----------------------------+----------------------------------------+----------------------------------
+Run-1 packets_20261227_103027.pcap        |                        799 |                                    799 |                                 0
+Rerun-2 Phase 1 packets_20261227_223623   |                          4 |                                      4 |                                 4
+Rerun-2 Reboot packets_20261227_224055    |                          2 |                                      2 |                                 1
+Negative Control Case 1 (100033.pcap)     |                          0 |                                      0 |                                 0
+
+Reconciliation Notes:
+- only_stream on sid:2026122701 and sid:2026122702 produces exactly 1 alert per TCP session (eliminating WinDivert raw/stream duplicate alerts).
+- Run-1: FakeNet-NG replied HTTP/1.0 200 OK instead of 101 Switching Protocols, so 0 post-handshake binary frames were sent.
+- Rerun-2 Phase 1: ws_mock.log and dynamic.pcapng recorded all 5 connections/frames; FakeNet PCAP (1,502 total packets) recorded its last C2 port-2222 frame at #1406 (15:38:15.886Z, Connection #4) before Connection #5 (15:38:46.453Z) was flushed.
+- Rerun-2 Reboot: ws_mock_full.log recorded 2 connections/frames; FakeNet PCAP truncated at #182 right after Connection #2's HTTP Upgrade when FakeNet stopped, leaving 2 Upgrades and 1 binary frame (#13/#14).
+- dynamic.pcapng (dumpcap) triggers 0 Suricata alerts because WinDivert rewrote outbound destination packets to local 192.168.153.128:2222 ($HOME_NET), causing asymmetric TCP reassembly.

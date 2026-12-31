@@ -1,0 +1,33 @@
+title: Suspicious Scheduled Task USOPrivate Kit Registration and Execution
+id: 2a4c8e10-91b3-4f62-8c5a-71d29e041103
+status: test
+description: Detects registration (EID 106), on-demand trigger (EID 110), BootTrigger startup trigger (EID 118), process creation (EID 129), or action start (EID 200) for the hidden SYSTEM scheduled task USOPrivate Kit executing C:\Program Files\Common Files\SkinInstaller.exe.
+author: h4dh3s
+date: 2026-12-27
+modified: 2026-12-31
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.execution
+    - attack.t1053.005
+logsource:
+    product: windows
+    service: taskscheduler
+detection:
+    selection_task_events:
+        EventID:
+            - 106
+            - 110
+            - 118
+            - 200
+        TaskName|endswith: '\USOPrivate Kit'
+    selection_eid129_path:
+        EventID: 129
+        Path|endswith: '\Common Files\SkinInstaller.exe'
+    selection_eid200_action:
+        EventID: 200
+        ActionName|endswith: '\Common Files\SkinInstaller.exe'
+    condition: selection_task_events or selection_eid129_path or selection_eid200_action
+falsepositives:
+    - Unlikely
+level: critical

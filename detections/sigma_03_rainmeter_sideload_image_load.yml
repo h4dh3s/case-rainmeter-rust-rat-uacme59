@@ -1,0 +1,24 @@
+title: Potential Rainmeter DLL Side-Loading from Non-Standard Directory
+id: 2a4c8e10-91b3-4f62-8c5a-71d29e041106
+status: test
+description: Detects SkinInstaller.exe or renamed Rainmeter executable loading Rainmeter.dll from Common Files or user-writable staging directories outside a standard Rainmeter installation folder.
+author: h4dh3s
+date: 2026-12-31
+tags:
+    - attack.stealth
+    - attack.execution
+    - attack.t1574.001
+logsource:
+    category: image_load
+    product: windows
+detection:
+    selection:
+        ImageLoaded|endswith: '\Rainmeter.dll'
+    filter_main_legit_dir:
+        ImageLoaded|startswith:
+            - 'C:\Program Files\Rainmeter\'
+            - 'C:\Program Files (x86)\Rainmeter\'
+    condition: selection and not filter_main_legit_dir
+falsepositives:
+    - Portable Rainmeter installations stored in custom user directories
+level: high

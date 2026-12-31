@@ -1,0 +1,8 @@
+# Atomic C2 endpoint rule (stops firing if operator rotates IP/port; pair with behavioral sid:2026122702)
+alert tcp $HOME_NET any -> 156.251.16.220 2222 (msg:"MALWARE Case2 server_rs RAT WebSocket C2 Handshake to Known Endpoint"; flow:established,to_server,only_stream; content:"GET / HTTP/1.1|0d 0a|Host: 156.251.16.220:2222|0d 0a|Upgrade: websocket|0d 0a|Connection: Upgrade|0d 0a|Sec-WebSocket-Key: "; depth:110; content:"|0d 0a|Sec-WebSocket-Version: 13|0d 0a 0d 0a|"; distance:20; within:40; classtype:trojan-activity; sid:2026122701; rev:2;)
+
+# Behavioral hunting rule (survives IP/port rotation: matches minimal 5-header bare-IP WebSocket Upgrade without User-Agent/Origin on non-standard ports)
+alert tcp $HOME_NET any -> $EXTERNAL_NET ![80,443,8080,8443] (msg:"HUNT Case2 server_rs Style Minimal Bare-IP WebSocket Upgrade (No User-Agent/Origin)"; flow:established,to_server,only_stream; content:"GET / HTTP/1.1|0d 0a|Host: "; depth:22; pcre:"/^GET \/ HTTP\/1\.1\r\nHost: (?:\d{1,3}\.){3}\d{1,3}:\d{2,5}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: [A-Za-z0-9+\/=]{24}\r\nSec-WebSocket-Version: 13\r\n\r\n$/"; classtype:trojan-activity; sid:2026122702; rev:2;)
+
+# Post-handshake 50-byte masked binary WebSocket Hello frame to known C2 endpoint (IP-dependent)
+alert tcp $HOME_NET any -> 156.251.16.220 2222 (msg:"MALWARE Case2 server_rs RAT 50-Byte Masked Binary WebSocket Hello Frame"; flow:established,to_server; dsize:56; content:"|82 b2|"; depth:2; classtype:trojan-activity; sid:2026122703; rev:2;)

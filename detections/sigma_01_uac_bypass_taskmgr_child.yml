@@ -1,0 +1,28 @@
+title: Potential UAC Bypass via Taskmgr Spawning Elevated Non-System Child Process
+id: 2a4c8e10-91b3-4f62-8c5a-71d29e041101
+status: test
+description: Detects execution of a High Integrity non-system process spawned with Taskmgr.exe as its parent, consistent with AppInfo ALPC RPC and Debug Object UAC bypass (UACMe #59, ucmDebugObjectMethod).
+author: h4dh3s
+date: 2026-12-27
+modified: 2026-12-31
+tags:
+    - attack.privilege-escalation
+    - attack.stealth
+    - attack.t1548.002
+    - attack.t1134.004
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_parent:
+        ParentImage|endswith: '\Taskmgr.exe'
+        IntegrityLevel: 'High'
+    filter_main_legit_children:
+        Image|startswith:
+            - 'C:\Windows\System32\'
+            - 'C:\Windows\SysWOW64\'
+            - 'C:\Windows\explorer.exe'
+    condition: selection_parent and not filter_main_legit_children
+falsepositives:
+    - Administrators manually launching non-Windows executables via Task Manager File -> Run New Task with elevated privileges
+level: high

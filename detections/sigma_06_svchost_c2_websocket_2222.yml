@@ -1,0 +1,24 @@
+title: Svchost Outbound Connection to Case 2 Server_RS C2 Endpoint
+id: 2a4c8e10-91b3-4f62-8c5a-71d29e041104
+status: test
+description: Detects svchost.exe initiating an outbound TCP connection to the Case 2 server_rs WebSocket C2 endpoint (156.251.16.220:2222). Note that this atomic indicator rule loses effectiveness if the operator changes C2 IP/port; pair with behavioral Suricata sid:2026122702 and endpoint injection/task rules.
+author: h4dh3s
+date: 2026-12-27
+modified: 2026-12-31
+tags:
+    - attack.command-and-control
+    - attack.t1071.001
+    - attack.t1571
+logsource:
+    category: network_connection
+    product: windows
+detection:
+    selection:
+        Image|endswith: '\svchost.exe'
+        Initiated: true
+        DestinationIp: '156.251.16.220'
+        DestinationPort: 2222
+    condition: selection
+falsepositives:
+    - Unlikely for this C2 endpoint
+level: critical

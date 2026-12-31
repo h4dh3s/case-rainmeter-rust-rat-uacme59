@@ -1,0 +1,25 @@
+title: Remote Thread Creation in Svchost by Rainmeter SkinInstaller Binary
+id: 2a4c8e10-91b3-4f62-8c5a-71d29e041102
+status: test
+description: Detects SkinInstaller.exe or renamed Rainmeter SkinInstaller executable injecting reflective code into svchost.exe via remote thread creation (Sysmon Event ID 8).
+author: h4dh3s
+date: 2026-12-27
+modified: 2026-12-31
+tags:
+    - attack.stealth
+    - attack.privilege-escalation
+    - attack.t1055
+    - attack.t1620
+logsource:
+    category: create_remote_thread
+    product: windows
+detection:
+    selection:
+        SourceImage|endswith:
+            - '\SkinInstaller.exe'
+            - '\20261223.exe'
+        TargetImage|endswith: '\svchost.exe'
+    condition: selection
+falsepositives:
+    - Unlikely; legitimate Rainmeter SkinInstaller does not inject remote threads into svchost.exe
+level: critical

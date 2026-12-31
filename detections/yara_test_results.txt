@@ -1,0 +1,24 @@
+YARA Detection Validation Results (v3 — English Edition)
+Engine: yara 4.5.2
+Rule File: detections/yara_case2_server_rs_rat.yar
+
+=== True Positive Verification (Disk & Memory Artifacts) ===
+- Case2_Rust_Sideload_Rainmeter_DLL:
+    MATCH extracted/Rainmeter.dll (1/1)
+- Case2_Rainmeter_Bin_Shellcode_Container:
+    MATCH extracted/Rainmeter.bin + 5 memory shellcode dumps (160307d0000.shc, 14a2fe00000.shc, 28610c60000.shc, 2468d0f0000.shc, 175d6b70000.shc) (6/6)
+- Case2_ServerRS_Unpacked_RAT_Memory:
+    MATCH extracted/Rainmeter_stage2_unpacked.bin + 7 memory PE dumps (hh_T30 & pe_sieve_T30 PID 736/1640; Rerun-2 Phase 1 PID 736/7664; Rerun-2 Reboot PID 380/5080) (8/8)
+- Signed legitimate binary control:
+    extracted/20261223.exe (Rainmeter SkinInstaller.exe) -> 0 matches
+
+=== False Positive Verification (Clean Windows PE Corpus) ===
+Corpus Source: Clean FLARE-VM snapshot wa-analysis-ready (Windows 10 Pro 22H2 Build 19045.2965)
+- C:\Windows\System32 (.exe/.dll, 4 KB - 512 KB): 3,283 files scanned -> 0 false positives
+- C:\Program Files (.exe/.dll, 4 KB - 512 KB): 270 files scanned -> 0 false positives
+- Signed legitimate PE controls (20261223.exe, JJHWG6500Z.exe): 2 files scanned -> 0 false positives
+TOTAL CLEAN WINDOWS PE FILES SCANNED: 3,555 files -> 0 false positives (0.00% FP rate)
+Additional Linux ELF baseline (/usr/bin, /usr/sbin): 1,925 files -> 0 false positives
+
+Note: Windows PE files larger than 512 KB in System32/Program Files were excluded from transfer due to VM copy speed limits.
+Raw log reference: dynamic/koreksi_v3_20261231/logs/yara_win_pe_test.txt
